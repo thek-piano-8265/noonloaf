@@ -1,0 +1,302 @@
+<Page x:Class="Noonloaf.MainPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:vm="using:Noonloaf.ViewModels"
+      xmlns:v="using:Noonloaf.Views"
+      Background="{StaticResource Paper}">
+  <Page.Resources>
+    <SolidColorBrush x:Key="Clear" Color="Transparent" />
+    <Style x:Key="Chip" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+      <Setter Property="Padding" Value="12,6" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="Background" Value="{StaticResource Tile}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Foreground" Value="{StaticResource Ink}" />
+    </Style>
+    <Style x:Key="Tab" TargetType="RadioButton">
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="UseSystemFocusVisuals" Value="True" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Grid Background="Transparent" Padding="0,14,0,0">
+              <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="CheckStates">
+                  <VisualState x:Name="Checked">
+                    <VisualState.Setters>
+                      <Setter Target="Bar.Opacity" Value="1" />
+                      <Setter Target="Words.Foreground" Value="{StaticResource Ink}" />
+                    </VisualState.Setters>
+                  </VisualState>
+                  <VisualState x:Name="Unchecked" />
+                  <VisualState x:Name="Indeterminate" />
+                </VisualStateGroup>
+              </VisualStateManager.VisualStateGroups>
+              <StackPanel Spacing="9">
+                <ContentPresenter x:Name="Words" Content="{TemplateBinding Content}" FontFamily="{StaticResource DisplayFont}" FontSize="17"
+                                  Foreground="{StaticResource SoftInk}" HorizontalAlignment="Center" />
+                <Rectangle x:Name="Bar" Height="3" RadiusX="1.5" RadiusY="1.5" Fill="{StaticResource Gold}" Opacity="0" />
+              </StackPanel>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Page.Resources>
+
+  <Grid x:Name="Root">
+    <VisualStateManager.VisualStateGroups>
+      <VisualStateGroup>
+        <VisualState x:Name="Wide">
+          <VisualState.StateTriggers>
+            <AdaptiveTrigger MinWindowWidth="900" />
+          </VisualState.StateTriggers>
+          <VisualState.Setters>
+            <Setter Target="PanelColumn.Width" Value="404" />
+            <Setter Target="PanelRow.Height" Value="0" />
+            <Setter Target="Panel.(Grid.Row)" Value="0" />
+            <Setter Target="Panel.(Grid.RowSpan)" Value="2" />
+            <Setter Target="Panel.(Grid.Column)" Value="1" />
+            <Setter Target="Header.Margin" Value="28,22,28,0" />
+            <Setter Target="ClockText.FontSize" Value="46" />
+            <Setter Target="CatText.FontSize" Value="20" />
+            <Setter Target="Dock.Padding" Value="24,14,24,16" />
+          </VisualState.Setters>
+        </VisualState>
+        <VisualState x:Name="Narrow" />
+      </VisualStateGroup>
+    </VisualStateManager.VisualStateGroups>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition x:Name="PanelColumn" Width="0" />
+    </Grid.ColumnDefinitions>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="1.15*" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition x:Name="PanelRow" Height="*" />
+    </Grid.RowDefinitions>
+
+    <!-- The room -->
+    <Grid x:Name="StageHands" Background="Transparent">
+      <v:RoomCanvas x:Name="Stage" AutomationProperties.AutomationId="RoomCanvas"
+                    AutomationProperties.Name="The room. Left and right arrows change the time, up and down change the date, space plays the day." />
+      <StackPanel x:Name="Header" Margin="16,12,16,0" VerticalAlignment="Top" HorizontalAlignment="Left" IsHitTestVisible="False" Spacing="2" MaxWidth="620">
+        <TextBlock x:Name="ClockText" Text="{x:Bind Vm.Clock, Mode=OneWay}" FontFamily="{StaticResource DisplayFont}" FontSize="32" Foreground="{x:Bind SkyInk, Mode=OneWay}" AutomationProperties.AutomationId="Clock" />
+        <TextBlock x:Name="CatText" Text="{x:Bind Vm.CatLine, Mode=OneWay}" FontFamily="{StaticResource StrongFont}" FontSize="16" TextWrapping="Wrap" Foreground="{x:Bind SkyInk, Mode=OneWay}"
+                   AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="CatLine" />
+        <TextBlock Text="{x:Bind Vm.SunLine, Mode=OneWay}" FontFamily="{StaticResource ContentControlThemeFontFamily}" FontSize="14" TextWrapping="Wrap" Foreground="{x:Bind SkyInk, Mode=OneWay}" Opacity="0.82" />
+      </StackPanel>
+    </Grid>
+
+    <!-- Time -->
+    <Grid x:Name="Dock" Grid.Row="1" Padding="14,10,14,10" ColumnSpacing="14" RowSpacing="8" Background="{StaticResource Paper}">
+      <Grid.Resources>
+        <StaticResource x:Key="SliderTrackFill" ResourceKey="Clear" />
+        <StaticResource x:Key="SliderTrackFillPointerOver" ResourceKey="Clear" />
+        <StaticResource x:Key="SliderTrackFillPressed" ResourceKey="Clear" />
+        <StaticResource x:Key="SliderTrackValueFill" ResourceKey="Clear" />
+        <StaticResource x:Key="SliderTrackValueFillPointerOver" ResourceKey="Clear" />
+        <StaticResource x:Key="SliderTrackValueFillPressed" ResourceKey="Clear" />
+      </Grid.Resources>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="92" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="46" />
+        <RowDefinition Height="46" />
+      </Grid.RowDefinitions>
+      <Button Command="{x:Bind Vm.PlayCommand}" AutomationProperties.Name="{x:Bind Vm.PlayName, Mode=OneWay}" AutomationProperties.AutomationId="PlayButton" Style="{StaticResource AccentButtonStyle}"
+              HorizontalAlignment="Stretch" VerticalAlignment="Top" Height="32" Padding="0">
+        <FontIcon Glyph="{x:Bind Vm.PlayGlyph, Mode=OneWay}" FontSize="15" />
+      </Button>
+      <Grid Grid.Column="1">
+        <v:DayStrip x:Name="Day" />
+        <Slider Style="{StaticResource StripSlider}" Minimum="0" Maximum="1439" StepFrequency="1" SmallChange="10" LargeChange="60" Value="{x:Bind Vm.Minute, Mode=TwoWay}" AutomationProperties.Name="Time of day" AutomationProperties.AutomationId="TimeSlider" />
+      </Grid>
+      <TextBlock Grid.Row="1" Text="{x:Bind Vm.DateText, Mode=OneWay}" Style="{StaticResource Strong}" TextWrapping="NoWrap" Margin="0,5,0,0" AutomationProperties.AutomationId="DateText" />
+      <Grid Grid.Row="1" Grid.Column="1">
+        <v:YearStrip x:Name="Months" />
+        <Slider Style="{StaticResource StripSlider}" Minimum="1" Maximum="{x:Bind Vm.DaysInYear, Mode=OneWay}" StepFrequency="1" SmallChange="1" LargeChange="30" Value="{x:Bind Vm.DayOfYear, Mode=TwoWay}" AutomationProperties.Name="Day of the year" AutomationProperties.AutomationId="DateSlider" />
+      </Grid>
+    </Grid>
+
+    <!-- The panel -->
+    <Grid x:Name="Panel" Grid.Row="2" Background="{StaticResource Paper}">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+      <Grid Padding="20,0" BorderBrush="{StaticResource Tile}" BorderThickness="0,0,0,1">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <RadioButton x:Name="NapsTab" GroupName="Tabs" Style="{StaticResource Tab}" Content="Naps" IsChecked="True" Checked="OnTab" />
+        <RadioButton x:Name="YearTab" GroupName="Tabs" Grid.Column="1" Style="{StaticResource Tab}" Content="Year" Checked="OnTab" />
+        <RadioButton x:Name="ThingsTab" GroupName="Tabs" Grid.Column="2" Style="{StaticResource Tab}" Content="Things" Checked="OnTab" />
+        <RadioButton x:Name="RoomTab" GroupName="Tabs" Grid.Column="3" Style="{StaticResource Tab}" Content="Room" Checked="OnTab" />
+      </Grid>
+
+      <ScrollViewer x:Name="Scroller" Grid.Row="1" VerticalScrollBarVisibility="Auto">
+        <StackPanel Padding="22,18,22,28" Spacing="18">
+
+          <!-- Whatever is selected in the room -->
+          <Border Background="{StaticResource Tile}" CornerRadius="12" Padding="16,12,16,14" Visibility="{x:Bind Vm.InspectorVisibility, Mode=OneWay}">
+            <StackPanel Spacing="8">
+              <Grid>
+                <TextBlock Text="{x:Bind Vm.SelectionName, Mode=OneWay}" Style="{StaticResource Heading}" FontSize="19" Margin="0,2,40,0" />
+                <Button Command="{x:Bind Vm.DeselectCommand}" HorizontalAlignment="Right" VerticalAlignment="Top" Background="Transparent" BorderThickness="0" Padding="8" Margin="0,-4,-8,0" AutomationProperties.Name="Close">
+                  <FontIcon Glyph="&#xE711;" FontSize="13" />
+                </Button>
+              </Grid>
+              <StackPanel Visibility="{x:Bind Vm.ThingTools, Mode=OneWay}">
+                <TextBlock Text="{x:Bind Vm.SelectionText, Mode=OneWay}" Style="{StaticResource Body}" />
+              </StackPanel>
+              <StackPanel Visibility="{x:Bind Vm.WindowTools, Mode=OneWay}" Spacing="6">
+                <TextBlock Text="{x:Bind Vm.WindowSizeText, Mode=OneWay}" Style="{StaticResource Body}" />
+                <Grid ColumnSpacing="14">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                  <Slider Header="Width" Minimum="0.4" Maximum="4" StepFrequency="0.1" Value="{x:Bind Vm.WindowWidth, Mode=TwoWay}" IsThumbToolTipEnabled="False" AutomationProperties.Name="Window width in metres" />
+                  <Slider Grid.Column="1" Header="Height" Minimum="0.3" Maximum="3" StepFrequency="0.1" Value="{x:Bind Vm.WindowHeight, Mode=TwoWay}" IsThumbToolTipEnabled="False" AutomationProperties.Name="Window height in metres" />
+                  <Slider Grid.Column="2" Header="Sill" Minimum="0" Maximum="2.2" StepFrequency="0.1" Value="{x:Bind Vm.WindowSill, Mode=TwoWay}" IsThumbToolTipEnabled="False" AutomationProperties.Name="Sill height in metres" />
+                </Grid>
+                <TextBlock Text="{x:Bind Vm.SkylineText, Mode=OneWay}" Style="{StaticResource Body}" />
+                <Slider Minimum="0" Maximum="60" StepFrequency="1" Value="{x:Bind Vm.WindowSkyline, Mode=TwoWay}" IsThumbToolTipEnabled="False" AutomationProperties.Name="How high the buildings across the street reach, in degrees" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="Find its best spot" Command="{x:Bind Vm.ImproveCommand}" Visibility="{x:Bind Vm.SpotTools, Mode=OneWay}" Style="{StaticResource AccentButtonStyle}" />
+                <Button Content="Turn" Command="{x:Bind Vm.TurnCommand}" Visibility="{x:Bind Vm.ThingTools, Mode=OneWay}" />
+                <Button Content="Remove" Command="{x:Bind Vm.RemoveCommand}" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <!-- Naps -->
+          <StackPanel x:Name="NapsPage" Spacing="14">
+            <StackPanel Spacing="3">
+              <TextBlock Text="{x:Bind Vm.ForecastTitle, Mode=OneWay}" Style="{StaticResource Heading}" />
+              <TextBlock Text="{x:Bind Vm.ForecastSummary, Mode=OneWay}" Style="{StaticResource Body}" AutomationProperties.AutomationId="ForecastSummary" />
+            </StackPanel>
+            <ItemsControl ItemsSource="{x:Bind Vm.Rows}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:NapRow">
+                  <Button Tag="{x:Bind}" Click="OnNap" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,9" Margin="-8,0">
+                    <Grid ColumnSpacing="12">
+                      <Grid.ColumnDefinitions><ColumnDefinition Width="14" /><ColumnDefinition Width="72" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                      <Ellipse Width="12" Height="12" Fill="{StaticResource Gold}" Opacity="{x:Bind DotOpacity}" VerticalAlignment="Top" Margin="0,4,0,0" />
+                      <Ellipse Width="12" Height="12" Stroke="{StaticResource SoftInk}" StrokeThickness="1.5" Opacity="{x:Bind RingOpacity}" VerticalAlignment="Top" Margin="0,4,0,0" />
+                      <TextBlock Grid.Column="1" Text="{x:Bind Time}" Style="{StaticResource Strong}" />
+                      <TextBlock Grid.Column="2" Text="{x:Bind What}" Style="{StaticResource Strong}" FontFamily="{StaticResource ContentControlThemeFontFamily}" />
+                      <TextBlock Grid.Column="3" Text="{x:Bind Length}" Style="{StaticResource Body}" />
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Style="{StaticResource Body}" Text="Drag the sun, the furniture or a window. The cat will reconsider." />
+          </StackPanel>
+
+          <!-- Year -->
+          <StackPanel x:Name="YearPage" Spacing="14" Visibility="Collapsed">
+            <StackPanel Spacing="3">
+              <TextBlock Text="When the sun gets in" Style="{StaticResource Heading}" />
+              <TextBlock Style="{StaticResource Body}" Text="January to December, dawn at the bottom. Gold is sun on the floor, deeper gold is more of it, cream is sun that only finds a wall. Tap any hour to go there." />
+            </StackPanel>
+            <Grid x:Name="YearHands" Background="Transparent">
+              <v:YearChart x:Name="YearPicture" Height="236" AutomationProperties.Name="Chart of sun on the floor for every hour of the year" />
+            </Grid>
+            <TextBlock Text="{x:Bind Vm.SeasonTitle, Mode=OneWay}" Style="{StaticResource Heading}" FontSize="19" Margin="0,6,0,-4" />
+            <Grid ColumnSpacing="12">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+              <StackPanel Spacing="6">
+                <v:SeasonView x:Name="JuneView" Month="6" Height="150" AutomationProperties.Name="The room on June 21" />
+                <TextBlock Text="June 21" Style="{StaticResource Strong}" />
+                <TextBlock Text="{x:Bind Vm.JuneText, Mode=OneWay}" Style="{StaticResource Body}" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="6">
+                <v:SeasonView x:Name="DecemberView" Month="12" Height="150" AutomationProperties.Name="The room on December 21" />
+                <TextBlock Text="December 21" Style="{StaticResource Strong}" />
+                <TextBlock Text="{x:Bind Vm.DecemberText, Mode=OneWay}" Style="{StaticResource Body}" />
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+
+          <!-- Things -->
+          <StackPanel x:Name="ThingsPage" Spacing="16" Visibility="Collapsed">
+            <TextBlock Text="Who gets the sun" Style="{StaticResource Heading}" />
+            <ItemsControl ItemsSource="{x:Bind Vm.SunRows}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SunRow">
+                  <StackPanel Padding="0,0,0,18" Spacing="4">
+                    <Grid ColumnSpacing="10">
+                      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                      <TextBlock Text="{x:Bind Name}" Style="{StaticResource Strong}" />
+                      <TextBlock Grid.Column="1" Text="{x:Bind Verdict}" Style="{StaticResource Strong}" FontFamily="{StaticResource ContentControlThemeFontFamily}" HorizontalAlignment="Right" TextAlignment="Right" />
+                    </Grid>
+                    <ProgressBar Value="{x:Bind Fill}" Maximum="1" Visibility="{x:Bind Bar}" Foreground="{StaticResource Gold}" Margin="0,3" />
+                    <TextBlock Text="{x:Bind Detail}" Style="{StaticResource Body}" />
+                    <Button Content="Find its best spot" Tag="{x:Bind Thing}" Click="OnImprove" Visibility="{x:Bind Improve}" Style="{StaticResource AccentButtonStyle}" Margin="0,4,0,0" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="Add something" Style="{StaticResource Heading}" FontSize="19" />
+            <VariableSizedWrapGrid Orientation="Horizontal" ItemWidth="110" ItemHeight="44" MaximumRowsOrColumns="3" Margin="0,-8,0,0">
+              <Button Style="{StaticResource Chip}" Content="Basil" Command="{x:Bind Vm.AddCommand}" CommandParameter="Basil" Width="102" />
+              <Button Style="{StaticResource Chip}" Content="Monstera" Command="{x:Bind Vm.AddCommand}" CommandParameter="Monstera" Width="102" />
+              <Button Style="{StaticResource Chip}" Content="Fern" Command="{x:Bind Vm.AddCommand}" CommandParameter="Fern" Width="102" />
+              <Button Style="{StaticResource Chip}" Content="Bed" Command="{x:Bind Vm.AddCommand}" CommandParameter="Bed" Width="102" />
+              <Button Style="{StaticResource Chip}" Content="Sofa" Command="{x:Bind Vm.AddCommand}" CommandParameter="Sofa" Width="102" />
+              <Button Style="{StaticResource Chip}" Content="Desk" Command="{x:Bind Vm.AddCommand}" CommandParameter="Desk" Width="102" />
+              <Button Style="{StaticResource Chip}" Content="Bookshelf" Command="{x:Bind Vm.AddCommand}" CommandParameter="Bookshelf" Width="102" />
+              <Button Style="{StaticResource Chip}" Content="Rug" Command="{x:Bind Vm.AddCommand}" CommandParameter="Rug" Width="102" />
+              <Button Style="{StaticResource Chip}" Content="Box" Command="{x:Bind Vm.AddCommand}" CommandParameter="Box" Width="102" />
+              <Button Style="{StaticResource Chip}" Content="Window" Command="{x:Bind Vm.AddCommand}" CommandParameter="Window" Width="102" />
+            </VariableSizedWrapGrid>
+            <Button Content="Undo" Command="{x:Bind Vm.UndoCommand}" IsEnabled="{x:Bind Vm.CanUndo, Mode=OneWay}" />
+          </StackPanel>
+
+          <!-- Room -->
+          <StackPanel x:Name="RoomPage" Spacing="14" Visibility="Collapsed">
+            <TextBlock Text="Make it your room" Style="{StaticResource Heading}" />
+            <ComboBox x:Name="Cities" Header="City" ItemsSource="{x:Bind Vm.PlaceNames, Mode=OneWay}" SelectedItem="{x:Bind Vm.PlaceName, Mode=OneWay}" SelectionChanged="OnCity" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="CityBox" />
+            <StackPanel>
+              <Slider Header="Turn the building" Minimum="0" Maximum="359" StepFrequency="5" Value="{x:Bind Vm.Facing, Mode=TwoWay}" IsThumbToolTipEnabled="False" AutomationProperties.AutomationId="FacingSlider" />
+              <TextBlock Text="{x:Bind Vm.FacingText, Mode=OneWay}" Style="{StaticResource Body}" AutomationProperties.AutomationId="FacingText" />
+            </StackPanel>
+            <StackPanel>
+              <Grid ColumnSpacing="14">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <Slider Header="Width" Minimum="2" Maximum="10" StepFrequency="0.1" Value="{x:Bind Vm.RoomWidth, Mode=TwoWay}" IsThumbToolTipEnabled="False" AutomationProperties.Name="Room width in metres" />
+                <Slider Grid.Column="1" Header="Depth" Minimum="2" Maximum="10" StepFrequency="0.1" Value="{x:Bind Vm.RoomDepth, Mode=TwoWay}" IsThumbToolTipEnabled="False" AutomationProperties.Name="Room depth in metres" />
+                <Slider Grid.Column="2" Header="Ceiling" Minimum="2" Maximum="4.5" StepFrequency="0.1" Value="{x:Bind Vm.RoomHeight, Mode=TwoWay}" IsThumbToolTipEnabled="False" AutomationProperties.Name="Ceiling height in metres" />
+              </Grid>
+              <TextBlock Text="{x:Bind Vm.SizeText, Mode=OneWay}" Style="{StaticResource Body}" />
+            </StackPanel>
+            <TextBlock Text="Start from" Style="{StaticResource Strong}" Margin="0,4,0,-6" />
+            <Grid ColumnSpacing="8" RowSpacing="8">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+              <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+              <Button Style="{StaticResource Chip}" HorizontalAlignment="Stretch" Content="Studio" Command="{x:Bind Vm.PresetCommand}" CommandParameter="Studio" />
+              <Button Style="{StaticResource Chip}" HorizontalAlignment="Stretch" Grid.Column="1" Content="Living room" Command="{x:Bind Vm.PresetCommand}" CommandParameter="Living room" />
+              <Button Style="{StaticResource Chip}" HorizontalAlignment="Stretch" Grid.Row="1" Content="Narrow street" Command="{x:Bind Vm.PresetCommand}" CommandParameter="Narrow street" />
+              <Button Style="{StaticResource Chip}" HorizontalAlignment="Stretch" Grid.Row="1" Grid.Column="1" Content="North-facing flat" Command="{x:Bind Vm.PresetCommand}" CommandParameter="North-facing flat" />
+            </Grid>
+            <TextBlock Text="Send this room" Style="{StaticResource Heading}" FontSize="19" Margin="0,8,0,-4" />
+            <TextBlock Style="{StaticResource Body}" Text="The whole room fits in a link. Nothing is uploaded." />
+            <Grid ColumnSpacing="8">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+              <TextBox x:Name="CodeBox" PlaceholderText="Paste a room link" AutomationProperties.Name="Room link" AutomationProperties.AutomationId="CodeBox" />
+              <Button Grid.Column="1" Content="Open" Click="OnOpen" AutomationProperties.AutomationId="OpenCode" />
+            </Grid>
+            <Button Content="Copy link" Click="OnCopy" Style="{StaticResource AccentButtonStyle}" AutomationProperties.AutomationId="CopyLink" />
+            <TextBlock Text="{x:Bind Vm.ShareStatus, Mode=OneWay}" Visibility="{x:Bind Shown(Vm.ShareStatus), Mode=OneWay}" Style="{StaticResource Body}" AutomationProperties.LiveSetting="Polite" />
+            <TextBlock Text="How sure is the cat?" Style="{StaticResource Heading}" FontSize="19" Margin="0,8,0,-4" />
+            <TextBlock Style="{StaticResource Body}" Text="The sun's position is within 0.02° of NASA JPL's figures for the year we checked. The light is plain geometry: window, wall thickness, furniture, and whatever you say stands across the street. It assumes a clear sky, a flat horizon and no curtains. Clouds are between you and the cat." />
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </Grid>
+</Page>

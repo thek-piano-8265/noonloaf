@@ -1,0 +1,35 @@
+<Project Sdk="Uno.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0-browserwasm;net10.0-desktop</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <UnoSingleProject>true</UnoSingleProject>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);NU1507;NETSDK1201;PRI257</NoWarn>
+
+    <ApplicationTitle>Noonloaf</ApplicationTitle>
+    <ApplicationId>app.noonloaf</ApplicationId>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationPublisher>Noonloaf</ApplicationPublisher>
+    <Description>Where the sun lands in your room, and where the cat will be.</Description>
+
+    <!-- Skia: SKCanvasElement for the room. Mvvm: CommunityToolkit.Mvvm for the view model. -->
+    <UnoFeatures>
+      Skia;
+      Mvvm;
+    </UnoFeatures>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Noonloaf.Core\Noonloaf.Core.csproj" />
+    <!-- The canvas draws its own labels, so SkiaSharp needs the fonts as streams too. -->
+    <EmbeddedResource Include="Assets\Fonts\*.ttf" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- Uno embeds AppManifest.js for us; our own script has to be listed. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-browserwasm'">
+    <EmbeddedResource Include="Platforms\WebAssembly\WasmScripts\noonloaf.js" />
+  </ItemGroup>
+</Project>

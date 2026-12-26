@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Noonloaf.Core/Noonloaf.Core.csproj" />
+    <Project Path="src/Noonloaf/Noonloaf.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Noonloaf.Core.Tests/Noonloaf.Core.Tests.csproj" />
+  </Folder>
+</Solution>
